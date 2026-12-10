@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>궤도 점프 · Orbit Hopper - 원탭 우주 아케이드 게임</title>
+<meta name="description" content="행성 궤도를 돌다 타이밍에 맞춰 점프하는 원탭 아케이드 웹 게임! 친구와 최고 기록을 겨뤄보세요.">
+<meta property="og:title" content="🪐 궤도 점프 (Orbit Hopper)">
+<meta property="og:description" content="화면을 한 번 탭해서 행성에서 행성으로! 내 최고 기록에 도전해 보세요.">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="궤도 점프">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7325119251720459" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #0B1020;
+    --surface: #151C33;
+    --text: #F4F7FF;
+    --muted: #8E9AC0;
+    --accent: #5EEAD4;
+    --gold: #FBBF24;
+    --danger: #FB7185;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
+    display: flex; flex-direction: column;
+  }
+  .hud {
+    position: absolute; top: calc(12px + env(safe-area-inset-top));
+    left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; z-index: 10;
+  }
+  .score-num {
+    font-size: 36px; font-weight: 800; line-height: 1;
+    color: #fff; text-shadow: 0 2px 12px rgba(94, 234, 212, 0.35);
+  }
+  .combo-tag { font-size: 13px; font-weight: 700; color: var(--gold); margin-top: 4px; min-height: 18px; }
+  .best-pill {
+    background: rgba(21, 28, 51, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .best-pill strong { color: var(--accent); }
+  .stage { position: relative; flex: 1; width: 100%; min-height: 0; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .overlay {
+    position: absolute; inset: 0;
+    background: rgba(11, 16, 32, 0.84);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; z-index: 20;
+  }
+  .overlay.hidden { display: none; }
+  .modal {
+    width: 100%; max-width: 350px;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 22px; padding: 24px 20px; text-align: center;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  }
+  .modal h1 { font-size: 24px; font-weight: 800; margin: 0 0 8px; }
+  .modal p { margin: 0 0 16px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .guide-box {
+    text-align: left; background: rgba(255,255,255,0.04);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;
+    font-size: 12.5px; color: #CBD5E1; line-height: 1.6;
+  }
+  .final-score { font-size: 42px; font-weight: 800; color: var(--accent); margin: 4px 0 12px; }
+  .btn-main {
+    width: 100%; padding: 14px; border-radius: 14px; border: none;
+    background: linear-gradient(135deg, #5EEAD4, #38BDF8);
+    color: #07131E; font-size: 16px; font-weight: 800; cursor: pointer; margin-bottom: 10px;
+  }
+  .btn-sub {
+    width: 100%; padding: 11px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
+    color: var(--text); font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .footer-links {
+    margin-top: 14px; font-size: 11.5px; color: var(--muted);
+  }
+  .footer-links a { color: var(--muted); text-decoration: underline; }
+  .ad-slot {
+    flex-shrink: 0; background: #101526;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ad-box {
+    width: 100%; max-width: 360px; height: 50px;
+    border-radius: 10px; border: 1px dashed rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.03);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 12px; color: var(--muted);
+  }
+  .ad-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 6px;
+    border-radius: 4px; background: rgba(94, 234, 212, 0.16); color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="hud">
+    <div class="score-box">
+      <div class="score-num" id="scoreEl">0</div>
+      <div class="combo-tag" id="comboEl"></div>
+    </div>
+    <div class="best-pill">BEST <strong id="bestEl">0</strong></div>
+  </div>
+  <canvas id="c"></canvas>
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>🪐 궤도 점프</h1>
+      <p>행성 궤도를 돌다 타이밍에 맞춰 날아가는 원탭 아케이드 게임</p>
+      <div class="guide-box">
+        • <strong>조작법</strong>: 아무 곳이나 탭하면 접선 방향으로 발사됩니다.<br>
+        • <strong>콤보</strong>: 다음 행성 중심에 가깝게 착지하면 퍼펙트 보너스!<br>
+        • <strong>목표</strong>: 우주 밖으로 벗어나지 않고 최고 기록에 도전하세요.
+      </div>
+      <button class="btn-main" onclick="startGame()">게임 시작</button>
+      <div class="footer-links"><a href="privacy.html">개인정보처리방침</a></div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overOverlay">
+    <div class="modal">
+      <h1 id="overTitle">우주 미아!</h1>
+      <div class="final-score" id="finalScoreEl">0</div>
+      <p id="overMsg">타이밍을 맞춰 다음 궤도로 점프해 보세요.</p>
+      <button class="btn-main" onclick="startGame()">다시 하기</button>
+      <button class="btn-sub" onclick="shareScore()">📤 친구에게 기록 공유하기</button>
+      <div class="footer-links"><a href="privacy.html">개인정보처리방침</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- 광고 영역: 구글 애드센스 / 카카오 애드핏 승인 후 아래 div 안에 광고 스크립트를 삽입하세요 -->
+<div class="ad-slot" id="ad-container">
+  <div class="ad-box">
+    <span class="ad-tag">AD</span>
+    <span>배너 광고 영역 (승인 후 스크립트 연결)</span>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = canvas.clientWidth; H = canvas.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const COLORS = ['#5EEAD4', '#38BDF8', '#A78BFA', '#F472B6', '#FBBF24'];
+let state = 'idle', score = 0, combo = 0;
+let best = Number(localStorage.getItem('orbit_best') || '0');
+document.getElementById('bestEl').textContent = best;
+let planets = [], stars = [], particles = [], currentPlanetIdx = 0, camY = 0, targetCamY = 0;
+const player = { x: 0, y: 0, vx: 0, vy: 0, angle: 0, speed: 2.5, dir: 1, radius: 7, trail: [] };
+
+for (let i = 0; i < 60; i++) {
+  stars.push({ x: Math.random() * 1000, y: Math.random() * 2000, r: Math.random() * 1.6 + 0.4, a: Math.random() * 0.6 + 0.2 });
+}
+
+function spawnPlanet(y, prevX) {
+  const margin = 78, minX = margin, maxX = Math.max(margin + 20, W - margin);
+  let x = minX + Math.random() * (maxX - minX);
+  if (prevX !== undefined && Math.abs(x - prevX) < 55) {
+    x = prevX < W / 2 ? Math.min(maxX, prevX + 95) : Math.max(minX, prevX - 95);
+  }
+  const diff = Math.min(score, 40);
+  const orbitR = Math.max(36, 58 - diff * 0.45);
+  const coreR = Math.max(11, 16 - diff * 0.1);
+  const color = COLORS[planets.length % COLORS.length];
+  const speed = (2.3 + diff * 0.045) * (Math.random() < 0.5 ? 1 : -1);
+  return { x, y, orbitR, coreR, color, speed };
+}
+
+function resetWorld() {
+  planets = []; particles = []; score = 0; combo = 0;
+  document.getElementById('scoreEl').textContent = '0';
+  document.getElementById('comboEl').textContent = '';
+  const startY = H * 0.72;
+  planets.push({ x: W / 2, y: startY, orbitR: 58, coreR: 16, color: COLORS[0], speed: 2.3 });
+  for (let i = 1; i <= 6; i++) {
+    const prev = planets[i - 1];
+    planets.push(spawnPlanet(prev.y - (145 + Math.random() * 45), prev.x));
+  }
+  currentPlanetIdx = 0; camY = 0; targetCamY = 0;
+  player.angle = -Math.PI / 2; player.trail = [];
+  attachToPlanet(0);
+}
+
+function attachToPlanet(idx) {
+  currentPlanetIdx = idx;
+  const p = planets[idx];
+  player.dir = p.speed >= 0 ? 1 : -1;
+  player.speed = Math.abs(p.speed);
+  state = 'orbit';
+  targetCamY = (H * 0.72) - p.y;
+}
+
+function startGame() {
+  document.getElementById('startOverlay').classList.add('hidden');
+  document.getElementById('overOverlay').classList.add('hidden');
+  resetWorld();
+}
+
+function shareScore() {
+  const text = `🪐 궤도 점프에서 ${score}점 기록했어요! (최고 ${best}점) 도전해 보세요!`;
+  if (navigator.share) {
+    navigator.share({ title: '궤도 점프 · Orbit Hopper', text, url: location.href }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(`${text}\n${location.href}`).then(() => alert('링크가 복사되었어요!'));
+  }
+}
+
+function burst(x, y, color, count = 14) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3.5;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
+  }
+}
+
+function launch() {
+  if (state !== 'orbit') return;
+  const p = planets[currentPlanetIdx];
+  const tangentAngle = player.angle + (player.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+  player.vx = Math.cos(tangentAngle) * 8.4;
+  player.vy = Math.sin(tangentAngle) * 8.4;
+  state = 'fly';
+  burst(player.x, player.y, p.color, 8);
+}
+
+canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (state === 'orbit') launch(); });
+
+function gameOver() {
+  state = 'over';
+  if (score > best) {
+    best = score;
+    localStorage.setItem('orbit_best', String(best));
+    document.getElementById('bestEl').textContent = best;
+  }
+  document.getElementById('finalScoreEl').textContent = score;
+  document.getElementById('overTitle').textContent = score >= 15 ? '멋진 비행이었어요!' : '우주 미아!';
+  document.getElementById('overMsg').textContent = score > 0 && score === best ? '🎉 최고 기록을 경신했어요!' : '타이밍을 맞춰 다음 궤도로 점프해 보세요.';
+  document.getElementById('overOverlay').classList.remove('hidden');
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.033, (now - lastTime) / 1000);
+  lastTime = now;
+  camY += (targetCamY - camY) * 0.12;
+
+  if (state === 'orbit') {
+    const p = planets[currentPlanetIdx];
+    player.angle += player.speed * player.dir * dt;
+    player.x = p.x + Math.cos(player.angle) * p.orbitR;
+    player.y = p.y + Math.sin(player.angle) * p.orbitR;
+    player.trail.push({ x: player.x, y: player.y });
+    if (player.trail.length > 14) player.trail.shift();
+  } else if (state === 'fly') {
+    player.x += player.vx * (dt * 60);
+    player.y += player.vy * (dt * 60);
+    player.trail.push({ x: player.x, y: player.y });
+    if (player.trail.length > 18) player.trail.shift();
+
+    for (let i = currentPlanetIdx + 1; i < planets.length; i++) {
+      const p = planets[i];
+      const dx = player.x - p.x, dy = player.y - p.y, dist = Math.hypot(dx, dy);
+      if (dist <= p.orbitR + 14) {
+        const isPerfect = Math.abs(dist - p.orbitR * 0.55) < 16 || dist < p.coreR + 16;
+        combo = isPerfect ? combo + 1 : 0;
+        const pts = 1 + (combo > 0 ? Math.min(combo, 5) : 0);
+        score += pts;
+        document.getElementById('scoreEl').textContent = score;
+        document.getElementById('comboEl').textContent = combo > 0 ? `✨ PERFECT x${combo} (+${pts})` : '';
+        player.angle = Math.atan2(dy, dx);
+        burst(player.x, player.y, isPerfect ? '#FBBF24' : p.color, isPerfect ? 18 : 10);
+        attachToPlanet(i);
+        while (planets.length - currentPlanetIdx < 6) {
+          const last = planets[planets.length - 1];
+          planets.push(spawnPlanet(last.y - (145 + Math.random() * 48), last.x));
+        }
+        break;
+      }
+    }
+    const screenY = player.y + camY;
+    if (player.x < -40 || player.x > W + 40 || screenY < -80 || screenY > H + 80) {
+      burst(player.x, player.y, '#FB7185', 20);
+      gameOver();
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.035;
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+
+  ctx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    const sy = ((s.y + camY * 0.25) % H + H) % H, sx = s.x % W;
+    ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+    ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.save(); ctx.translate(0, camY);
+  for (let i = Math.max(0, currentPlanetIdx - 2); i < planets.length; i++) {
+    const p = planets[i];
+    ctx.strokeStyle = i === currentPlanetIdx ? p.color : 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = i === currentPlanetIdx ? 2.5 : 1.5;
+    ctx.setLineDash(i === currentPlanetIdx ? [] : [5, 5]);
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.orbitR, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    const grad = ctx.createRadialGradient(p.x - 4, p.y - 4, 2, p.x, p.y, p.coreR);
+    grad.addColorStop(0, '#fff'); grad.addColorStop(0.4, p.color); grad.addColorStop(1, 'rgba(15,23,42,0.8)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.coreR, 0, Math.PI * 2); ctx.fill();
+  }
+
+  if (state === 'orbit' || state === 'fly') {
+    for (let i = 0; i < player.trail.length; i++) {
+      const t = player.trail[i], alpha = (i + 1) / player.trail.length * 0.5;
+      ctx.fillStyle = `rgba(94, 234, 212, ${alpha})`;
+      ctx.beginPath(); ctx.arc(t.x, t.y, player.radius * ((i + 1) / player.trail.length) * 0.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#FFFFFF'; ctx.shadowColor = '#5EEAD4'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  for (const pt of particles) {
+    ctx.globalAlpha = Math.max(0, pt.life);
+    ctx.fillStyle = pt.color;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
