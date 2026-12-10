@@ -164,7 +164,6 @@
     margin-top: 10px;
   }
 
-  /* Illusion 1 animation */
   @keyframes pulseSpin {
     0% { transform: rotate(0deg) scale(1); }
     50% { transform: rotate(180deg) scale(0.94); }
@@ -181,7 +180,6 @@
     animation: pulseSpin 4.2s linear infinite;
   }
 
-  /* Timer game */
   .timer-display {
     font-family: 'JetBrains Mono', monospace;
     font-size: 46px;
@@ -196,7 +194,6 @@
     text-align: center;
   }
 
-  /* Result */
   .age-badge {
     display: inline-block;
     padding: 6px 14px;
@@ -251,6 +248,28 @@
     height: 100%;
     border-radius: 999px;
     background: linear-gradient(90deg, var(--accent), var(--mint));
+  }
+
+  .saved-preview {
+    margin-top: 14px;
+    text-align: center;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .saved-preview img {
+    width: 100%;
+    max-width: 300px;
+    border-radius: 12px;
+    display: block;
+    margin: 0 auto 8px;
+  }
+  .saved-preview p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--cyan);
+    font-weight: 600;
   }
 
   .ad-box {
@@ -322,9 +341,9 @@
     <div class="opt-list" id="qOpts"></div>
   </section>
 
-  <!-- Result -->
+  <!-- Result (own or shared friend result) -->
   <section class="card hidden" id="resSec">
-    <div class="age-badge">분석 완료 · 나의 뇌 나이</div>
+    <div class="age-badge" id="resBadge">분석 완료 · 나의 뇌 나이</div>
     <div class="age-big" id="resAge">24세</div>
     <h2 class="type-title" id="resType">⚡ 번개 직관형</h2>
     <div class="result-desc" id="resDesc"></div>
@@ -342,8 +361,20 @@
       <div class="stat-bar"><div class="stat-fill" id="s3Bar" style="width:92%"></div></div>
     </div>
 
-    <button class="btn-primary" onclick="shareResult()" style="margin-top:10px;">📤 친구에게 내 뇌 나이 공유하기</button>
-    <button class="btn-secondary" onclick="startTest()">다시 테스트하기</button>
+    <div id="ownActions">
+      <button class="btn-primary" onclick="shareResult()" style="margin-top:10px;">📤 친구에게 내 결과 공유하기</button>
+      <button class="btn-secondary" onclick="saveResultImage()">📸 결과 이미지로 저장하기</button>
+      <button class="btn-secondary" onclick="startTest()">다시 테스트하기</button>
+    </div>
+
+    <div id="friendActions" class="hidden">
+      <button class="btn-primary" onclick="startTest()" style="margin-top:10px;">🧠 나도 내 뇌 나이 테스트 해보기</button>
+    </div>
+
+    <div id="savedPreview" class="saved-preview hidden">
+      <img id="savedImg" alt="내 뇌 나이 결과 카드">
+      <p>위 이미지를 길게 눌러 '사진에 저장' 하세요!</p>
+    </div>
 
     <div class="ad-box" id="ad-result-slot">
       📢 광고 영역 (구글 애드센스 승인 시 자동 광고 / 배너 노출)
@@ -361,12 +392,37 @@
 </div>
 
 <script>
+const TYPES = [
+  {
+    title: '⚡ 번개 직관형 (초감각 뇌)',
+    desc: '복잡하게 따지기보다 첫눈에 핵심을 꿰뚫어 보는 타입이에요! 남들이 망설일 때 감으로 정답을 먼저 짚어내는 능력이 탁월합니다.'
+  },
+  {
+    title: '🧭 레이저 관찰형 (착시 파괴자)',
+    desc: '주변 배경이나 분위기에 쉽게 속지 않고 본질을 딱 찾아내는 냉철한 뇌를 가졌어요! 실수가 적고 디테일에 강합니다.'
+  },
+  {
+    title: '🌊 감각 몰입형 (자유로운 영혼)',
+    desc: '현실의 시계보다 내 마음의 리듬대로 움직이는 창의적인 뇌예요! 한 번 꽂히면 시간 가는 줄 모르고 깊게 몰입하는 장점이 있습니다.'
+  },
+  {
+    title: '🔮 균형 잡힌 통찰형',
+    desc: '직관과 분석의 밸런스가 아주 좋아요! 상황에 따라 빠르게 치고 나가기도, 차분히 짚고 넘어가기도 하는 유연한 뇌를 가졌습니다.'
+  }
+];
+
 let step = 0;
 let intuition = 50;
 let observation = 50;
 let timeSense = 50;
 let timerStart = 0;
 let timerInt = null;
+
+let lastAge = 24;
+let lastTypeIdx = 0;
+let lastI = 80;
+let lastO = 80;
+let lastT = 80;
 
 const QUESTIONS = [
   {
@@ -391,7 +447,7 @@ const QUESTIONS = [
     ]
   },
   {
-    title: '2. 위 배경과 아래 배경 속 작은 네모 중 어느 쪽이 더 밝아 보이나요?',
+    title: '2. 왼쪽 배경과 오른쪽 배경 속 작은 네모 중 어느 쪽이 더 밝아 보이나요?',
     renderVisual: () => `
       <svg viewBox="0 0 260 150" width="260" height="150" style="border-radius:10px;overflow:hidden;">
         <rect x="0" y="0" width="130" height="150" fill="#1E293B"/>
@@ -409,7 +465,6 @@ const QUESTIONS = [
     title: '3. 가운데 주황색 원, 왼쪽과 오른쪽 중 어느 게 더 커 보이나요?',
     renderVisual: () => `
       <svg viewBox="0 0 280 150" width="280" height="150">
-        <!-- Left: surrounded by big circles -->
         <circle cx="70" cy="75" r="13" fill="#F97316"/>
         <circle cx="70" cy="30" r="19" fill="#475569"/>
         <circle cx="70" cy="120" r="19" fill="#475569"/>
@@ -417,7 +472,6 @@ const QUESTIONS = [
         <circle cx="113" cy="55" r="19" fill="#475569"/>
         <circle cx="33" cy="100" r="19" fill="#475569"/>
         <circle cx="107" cy="100" r="19" fill="#475569"/>
-        <!-- Right: surrounded by small circles -->
         <circle cx="210" cy="75" r="13" fill="#F97316"/>
         <circle cx="210" cy="48" r="7" fill="#475569"/>
         <circle cx="210" cy="102" r="7" fill="#475569"/>
@@ -449,10 +503,14 @@ const QUESTIONS = [
 ];
 
 function startTest() {
+  if (location.search) {
+    history.replaceState(null, '', location.pathname);
+  }
   step = 0;
   intuition = 50;
   observation = 50;
   timeSense = 50;
+  document.getElementById('savedPreview').classList.add('hidden');
   document.getElementById('introSec').classList.add('hidden');
   document.getElementById('resSec').classList.add('hidden');
   document.getElementById('qSec').classList.remove('hidden');
@@ -520,62 +578,198 @@ function renderTimerQuestion() {
       const diff = Math.abs(finalSec - 3.0);
       timeSense = Math.max(45, Math.min(99, Math.round(99 - diff * 32)));
       document.getElementById('timerNum').textContent = finalSec.toFixed(2) + '초';
-      setTimeout(showResult, 550);
+      setTimeout(() => {
+        lastI = Math.min(99, Math.max(52, intuition));
+        lastO = Math.min(99, Math.max(52, observation));
+        lastT = timeSense;
+        const avg = (lastI + lastO + lastT) / 3;
+        lastAge = Math.max(18, Math.min(42, Math.round(45 - (avg - 50) * 0.55)));
+        if (lastI >= lastO && lastT >= 80) lastTypeIdx = 0;
+        else if (lastO > lastI) lastTypeIdx = 1;
+        else if (lastT < 75) lastTypeIdx = 2;
+        else lastTypeIdx = 3;
+        renderResultScreen(false);
+      }, 550);
     }
   };
   optsEl.appendChild(btn);
 }
 
-let lastAge = 24;
-let lastType = '';
-
-function showResult() {
+function renderResultScreen(isFriendView) {
+  document.getElementById('introSec').classList.add('hidden');
   document.getElementById('qSec').classList.add('hidden');
   document.getElementById('resSec').classList.remove('hidden');
-  document.getElementById('stepPill').textContent = '결과 분석 완료';
+  document.getElementById('progFill').style.width = '100%';
 
-  const iScore = Math.min(99, Math.max(52, intuition));
-  const oScore = Math.min(99, Math.max(52, observation));
-  const tScore = timeSense;
-
-  const avg = (iScore + oScore + tScore) / 3;
-  lastAge = Math.max(18, Math.min(42, Math.round(45 - (avg - 50) * 0.55)));
-
-  let desc = '';
-  if (iScore >= oScore && tScore >= 80) {
-    lastType = '⚡ 번개 직관형 (초감각 뇌)';
-    desc = '복잡하게 따지기보다 첫눈에 핵심을 꿰뚫어 보는 타입이에요! 남들이 망설일 때 감으로 정답을 먼저 짚어내는 능력이 탁월합니다.';
-  } else if (oScore > iScore) {
-    lastType = '🧭 레이저 관찰형 (착시 파괴자)';
-    desc = '주변 배경이나 분위기에 쉽게 속지 않고 본질을 딱 찾아내는 냉철한 뇌를 가졌어요! 실수가 적고 디테일에 강합니다.';
-  } else if (tScore < 75) {
-    lastType = '🌊 감각 몰입형 (자유로운 영혼)';
-    desc = '현실의 시계보다 내 마음의 리듬대로 움직이는 창의적인 뇌예요! 한 번 꽂히면 시간 가는 줄 모르고 깊게 몰입하는 장점이 있습니다.';
+  if (isFriendView) {
+    document.getElementById('stepPill').textContent = '친구의 결과';
+    document.getElementById('resBadge').textContent = '친구가 공유한 뇌 나이 결과';
+    document.getElementById('ownActions').classList.add('hidden');
+    document.getElementById('friendActions').classList.remove('hidden');
   } else {
-    lastType = '🔮 균형 잡힌 통찰형';
-    desc = '직관과 분석의 밸런스가 아주 좋아요! 상황에 따라 빠르게 치고 나가기도, 차분히 짚고 넘어가기도 하는 유연한 뇌를 가졌습니다.';
+    document.getElementById('stepPill').textContent = '결과 분석 완료';
+    document.getElementById('resBadge').textContent = '분석 완료 · 나의 뇌 나이';
+    document.getElementById('ownActions').classList.remove('hidden');
+    document.getElementById('friendActions').classList.add('hidden');
   }
 
+  const info = TYPES[lastTypeIdx] || TYPES[0];
   document.getElementById('resAge').textContent = `${lastAge}세`;
-  document.getElementById('resType').textContent = lastType;
-  document.getElementById('resDesc').textContent = desc;
+  document.getElementById('resType').textContent = info.title;
+  document.getElementById('resDesc').textContent = info.desc;
 
-  document.getElementById('s1Val').textContent = iScore + '%';
-  document.getElementById('s1Bar').style.width = iScore + '%';
-  document.getElementById('s2Val').textContent = oScore + '%';
-  document.getElementById('s2Bar').style.width = oScore + '%';
-  document.getElementById('s3Val').textContent = tScore + '%';
-  document.getElementById('s3Bar').style.width = tScore + '%';
+  document.getElementById('s1Val').textContent = lastI + '%';
+  document.getElementById('s1Bar').style.width = lastI + '%';
+  document.getElementById('s2Val').textContent = lastO + '%';
+  document.getElementById('s2Bar').style.width = lastO + '%';
+  document.getElementById('s3Val').textContent = lastT + '%';
+  document.getElementById('s3Bar').style.width = lastT + '%';
+}
+
+function getShareUrl() {
+  const base = location.origin + location.pathname;
+  return `${base}?age=${lastAge}&t=${lastTypeIdx}&i=${lastI}&o=${lastO}&s=${lastT}`;
 }
 
 function shareResult() {
-  const msg = `🧠 10초 착시 테스트 결과 내 뇌 나이는 [${lastAge}세] (${lastType}) 나왔어! 너도 몇 살 나오는지 해봐 ㅋㅋ`;
+  const info = TYPES[lastTypeIdx] || TYPES[0];
+  const url = getShareUrl();
+  const msg = `🧠 10초 착시 테스트 결과 내 뇌 나이는 [${lastAge}세] (${info.title}) 나왔어! 내 결과 보고 너도 해봐 ㅋㅋ`;
   if (navigator.share) {
-    navigator.share({ title: '10초 착시 & 직관 테스트', text: msg, url: location.href }).catch(() => {});
+    navigator.share({ title: '10초 착시 & 직관 테스트', text: msg, url: url }).catch(() => {});
   } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(`${msg}\n${location.href}`).then(() => alert('결과와 링크가 복사되었어요!'));
+    navigator.clipboard.writeText(`${msg}\n${url}`).then(() => alert('내 결과 링크가 복사되었어요!'));
   }
 }
+
+function buildResultCanvas() {
+  const c = document.createElement('canvas');
+  c.width = 900;
+  c.height = 1080;
+  const ctx = c.getContext('2d');
+
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, 1080);
+  grad.addColorStop(0, '#161B33');
+  grad.addColorStop(1, '#0D0F1A');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 900, 1080);
+
+  // Card frame
+  ctx.fillStyle = '#1E2440';
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(54, 54, 792, 972, 36);
+  ctx.fill();
+  ctx.stroke();
+
+  // Header
+  ctx.fillStyle = '#38BDF8';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('🧠 10초 착시 & 직관 테스트', 105, 130);
+
+  // Age
+  ctx.fillStyle = '#34D399';
+  ctx.font = 'bold 124px sans-serif';
+  ctx.fillText(`${lastAge}세`, 105, 290);
+
+  // Type
+  const info = TYPES[lastTypeIdx] || TYPES[0];
+  ctx.fillStyle = '#F4F6FF';
+  ctx.font = 'bold 40px sans-serif';
+  ctx.fillText(info.title, 105, 365);
+
+  // Wrapped description
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '28px sans-serif';
+  const words = info.desc.split(' ');
+  let line = '';
+  let y = 440;
+  for (const w of words) {
+    const test = line + w + ' ';
+    if (ctx.measureText(test).width > 680) {
+      ctx.fillText(line, 105, y);
+      line = w + ' ';
+      y += 42;
+    } else {
+      line = test;
+    }
+  }
+  ctx.fillText(line, 105, y);
+
+  // Bars
+  const bars = [
+    ['직관 감각', lastI],
+    ['시각 관찰력', lastO],
+    ['내부 시간 감각', lastT]
+  ];
+  let by = 640;
+  for (const [label, val] of bars) {
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(label, 105, by);
+    ctx.fillText(`${val}%`, 730, by);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.beginPath();
+    ctx.roundRect(105, by + 18, 690, 20, 10);
+    ctx.fill();
+
+    const bg = ctx.createLinearGradient(105, 0, 795, 0);
+    bg.addColorStop(0, '#7C5CFF');
+    bg.addColorStop(1, '#34D399');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.roundRect(105, by + 18, 690 * (val / 100), 20, 10);
+    ctx.fill();
+
+    by += 95;
+  }
+
+  // Footer
+  ctx.fillStyle = '#9AA3C2';
+  ctx.font = '24px sans-serif';
+  ctx.fillText('나도 테스트 해보기 👉 sanghoon-m.github.io', 105, 965);
+
+  return c;
+}
+
+function saveResultImage() {
+  const canvas = buildResultCanvas();
+  const dataUrl = canvas.toDataURL('image/png');
+  const preview = document.getElementById('savedPreview');
+  const img = document.getElementById('savedImg');
+  img.src = dataUrl;
+  preview.classList.remove('hidden');
+
+  canvas.toBlob(blob => {
+    if (blob && navigator.canShare) {
+      const file = new File([blob], `brain-age-${lastAge}.png`, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: '내 뇌 나이 결과' }).catch(() => {});
+        return;
+      }
+    }
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `brain-age-${lastAge}.png`;
+    a.click();
+  }, 'image/png');
+}
+
+// Check URL parameters on load for shared friend result!
+(function initFromQuery() {
+  const p = new URLSearchParams(location.search);
+  if (p.has('age') && p.has('t')) {
+    lastAge = Math.min(99, Math.max(10, parseInt(p.get('age'), 10) || 24));
+    lastTypeIdx = Math.min(TYPES.length - 1, Math.max(0, parseInt(p.get('t'), 10) || 0));
+    lastI = Math.min(99, Math.max(10, parseInt(p.get('i'), 10) || 80));
+    lastO = Math.min(99, Math.max(10, parseInt(p.get('o'), 10) || 80));
+    lastT = Math.min(99, Math.max(10, parseInt(p.get('s'), 10) || 80));
+    renderResultScreen(true);
+  }
+})();
 </script>
 </body>
 </html>
