@@ -1,359 +1,581 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>궤도 점프 · Orbit Hopper - 원탭 우주 아케이드 게임</title>
-<meta name="description" content="행성 궤도를 돌다 타이밍에 맞춰 점프하는 원탭 아케이드 웹 게임! 친구와 최고 기록을 겨뤄보세요.">
-<meta property="og:title" content="🪐 궤도 점프 (Orbit Hopper)">
-<meta property="og:description" content="화면을 한 번 탭해서 행성에서 행성으로! 내 최고 기록에 도전해 보세요.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>10초 착시 & 직관 테스트 · 내 뇌 나이는?</title>
+<meta name="description" content="5가지 착시 그림과 3초 직관 타이밍으로 알아보는 나의 뇌 나이와 숨은 성향 테스트! 친구와 결과를 비교해 보세요.">
+<meta property="og:title" content="🧠 10초 착시 & 직관 테스트">
+<meta property="og:description" content="같은 그림인데 다르게 보인다? 5문제로 알아보는 내 뇌 나이와 직관 유형!">
 <meta property="og:type" content="website">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="궤도 점프">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="착시 뇌 나이">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7325119251720459" crossorigin="anonymous"></script>
 <style>
   :root {
-    --bg: #0B1020;
-    --surface: #151C33;
-    --text: #F4F7FF;
-    --muted: #8E9AC0;
-    --accent: #5EEAD4;
-    --gold: #FBBF24;
-    --danger: #FB7185;
+    --bg: #0D0F1A;
+    --card: #161A2E;
+    --card-2: #1E2440;
+    --text: #F4F6FF;
+    --muted: #9AA3C2;
+    --accent: #7C5CFF;
+    --cyan: #38BDF8;
+    --mint: #34D399;
+    --amber: #FBBF24;
+    --border: rgba(255, 255, 255, 0.1);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
-    display: flex; flex-direction: column;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #1A1F3C 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    line-height: 1.5;
+    padding: 18px 16px calc(32px + env(safe-area-inset-bottom));
   }
-  .hud {
-    position: absolute; top: calc(12px + env(safe-area-inset-top));
-    left: 16px; right: 16px;
-    display: flex; justify-content: space-between; align-items: flex-start;
-    pointer-events: none; z-index: 10;
+  .wrap {
+    max-width: 520px;
+    margin: 0 auto;
   }
-  .score-num {
-    font-size: 36px; font-weight: 800; line-height: 1;
-    color: #fff; text-shadow: 0 2px 12px rgba(94, 234, 212, 0.35);
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
   }
-  .combo-tag { font-size: 13px; font-weight: 700; color: var(--gold); margin-top: 4px; min-height: 18px; }
-  .best-pill {
-    background: rgba(21, 28, 51, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(8px);
-    padding: 6px 12px; border-radius: 999px;
-    font-size: 12px; font-weight: 600; color: var(--muted);
+  .brand {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 0.02em;
   }
-  .best-pill strong { color: var(--accent); }
-  .stage { position: relative; flex: 1; width: 100%; min-height: 0; }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  .overlay {
-    position: absolute; inset: 0;
-    background: rgba(11, 16, 32, 0.84);
-    backdrop-filter: blur(6px);
-    display: flex; align-items: center; justify-content: center;
-    padding: 20px; z-index: 20;
+  .step-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--card-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
   }
-  .overlay.hidden { display: none; }
-  .modal {
-    width: 100%; max-width: 350px;
-    background: var(--surface);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 22px; padding: 24px 20px; text-align: center;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
   }
-  .modal h1 { font-size: 24px; font-weight: 800; margin: 0 0 8px; }
-  .modal p { margin: 0 0 16px; font-size: 14px; color: var(--muted); line-height: 1.5; }
-  .guide-box {
-    text-align: left; background: rgba(255,255,255,0.04);
-    border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;
-    font-size: 12.5px; color: #CBD5E1; line-height: 1.6;
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    transition: width 0.3s ease;
   }
-  .final-score { font-size: 42px; font-weight: 800; color: var(--accent); margin: 4px 0 12px; }
-  .btn-main {
-    width: 100%; padding: 14px; border-radius: 14px; border: none;
-    background: linear-gradient(135deg, #5EEAD4, #38BDF8);
-    color: #07131E; font-size: 16px; font-weight: 800; cursor: pointer; margin-bottom: 10px;
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px 18px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
   }
-  .btn-sub {
-    width: 100%; padding: 11px; border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
-    color: var(--text); font-size: 13.5px; font-weight: 700; cursor: pointer;
+  .hidden { display: none !important; }
+
+  h1 {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 26px;
+    font-weight: 400;
+    margin: 0 0 10px;
+    line-height: 1.3;
   }
-  .footer-links {
-    margin-top: 14px; font-size: 11.5px; color: var(--muted);
+  h2 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    line-height: 1.4;
   }
-  .footer-links a { color: var(--muted); text-decoration: underline; }
-  .ad-slot {
-    flex-shrink: 0; background: #101526;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-    display: flex; align-items: center; justify-content: center;
+  .sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0 0 18px;
   }
+
+  .visual-box {
+    background: #0B0D18;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.15s, background 0.15s;
+  }
+  .opt-btn:active {
+    transform: scale(0.98);
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.14);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    border-radius: 15px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  /* Illusion 1 animation */
+  @keyframes pulseSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(0.94); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  .orbit-illus {
+    width: 164px;
+    height: 164px;
+    position: relative;
+  }
+  .ring-dot {
+    position: absolute;
+    inset: 0;
+    animation: pulseSpin 4.2s linear infinite;
+  }
+
+  /* Timer game */
+  .timer-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 46px;
+    font-weight: 800;
+    color: var(--cyan);
+    text-align: center;
+    margin: 8px 0;
+  }
+  .timer-hint {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* Result */
+  .age-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(124, 92, 255, 0.2);
+    color: #C4B5FD;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .age-big {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.05;
+    background: linear-gradient(135deg, #34D399, #38BDF8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 4px 0 6px;
+  }
+  .type-title {
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 10px;
+  }
+  .result-desc {
+    font-size: 14.5px;
+    color: #D5DCF2;
+    background: var(--card-2);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .stat-row {
+    margin-bottom: 11px;
+  }
+  .stat-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .stat-bar {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .stat-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--mint));
+  }
+
   .ad-box {
-    width: 100%; max-width: 360px; height: 50px;
-    border-radius: 10px; border: 1px dashed rgba(255, 255, 255, 0.2);
+    margin-top: 18px;
+    min-height: 62px;
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.18);
     background: rgba(255, 255, 255, 0.03);
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    font-size: 12px; color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 10px;
+    text-align: center;
   }
-  .ad-tag {
-    font-size: 10px; font-weight: 700; padding: 2px 6px;
-    border-radius: 4px; background: rgba(94, 234, 212, 0.16); color: var(--accent);
+
+  .info-section {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
   }
+  .info-section h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .footer {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer a { color: var(--muted); text-decoration: underline; }
 </style>
 </head>
 <body>
-<div class="stage">
-  <div class="hud">
-    <div class="score-box">
-      <div class="score-num" id="scoreEl">0</div>
-      <div class="combo-tag" id="comboEl"></div>
-    </div>
-    <div class="best-pill">BEST <strong id="bestEl">0</strong></div>
+<div class="wrap">
+  <div class="top-bar">
+    <div class="brand">🧠 BRAIN ILLUSION LAB</div>
+    <div class="step-pill" id="stepPill">시작 전</div>
   </div>
-  <canvas id="c"></canvas>
+  <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
 
-  <div class="overlay" id="startOverlay">
-    <div class="modal">
-      <h1>🪐 궤도 점프</h1>
-      <p>행성 궤도를 돌다 타이밍에 맞춰 날아가는 원탭 아케이드 게임</p>
-      <div class="guide-box">
-        • <strong>조작법</strong>: 아무 곳이나 탭하면 접선 방향으로 발사됩니다.<br>
-        • <strong>콤보</strong>: 다음 행성 중심에 가깝게 착지하면 퍼펙트 보너스!<br>
-        • <strong>목표</strong>: 우주 밖으로 벗어나지 않고 최고 기록에 도전하세요.
-      </div>
-      <button class="btn-main" onclick="startGame()">게임 시작</button>
-      <div class="footer-links"><a href="privacy.html">개인정보처리방침</a></div>
+  <!-- Intro -->
+  <section class="card" id="introSec">
+    <h1>10초 착시 &amp; 직관 테스트</h1>
+    <p class="sub">똑같은 그림도 뇌의 처리 방식에 따라 전혀 다르게 보입니다. 5가지 착시·타이밍 테스트로 내 <strong>진짜 뇌 나이</strong>와 직관 성향을 확인해 보세요!</p>
+    <div class="visual-box">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="62" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 6"/>
+        <circle cx="80" cy="80" r="42" fill="none" stroke="#7C5CFF" stroke-width="3"/>
+        <circle cx="80" cy="80" r="18" fill="#34D399" opacity="0.85"/>
+        <circle cx="80" cy="18" r="6" fill="#FBBF24"/>
+      </svg>
     </div>
+    <button class="btn-primary" onclick="startTest()">테스트 시작하기 (약 10초)</button>
+  </section>
+
+  <!-- Question Container -->
+  <section class="card hidden" id="qSec">
+    <h2 id="qTitle"></h2>
+    <div class="visual-box" id="qVisual"></div>
+    <div class="opt-list" id="qOpts"></div>
+  </section>
+
+  <!-- Result -->
+  <section class="card hidden" id="resSec">
+    <div class="age-badge">분석 완료 · 나의 뇌 나이</div>
+    <div class="age-big" id="resAge">24세</div>
+    <h2 class="type-title" id="resType">⚡ 번개 직관형</h2>
+    <div class="result-desc" id="resDesc"></div>
+
+    <div class="stat-row">
+      <div class="stat-head"><span>직관 감각</span><span id="s1Val">88%</span></div>
+      <div class="stat-bar"><div class="stat-fill" id="s1Bar" style="width:88%"></div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-head"><span>시각 관찰력</span><span id="s2Val">76%</span></div>
+      <div class="stat-bar"><div class="stat-fill" id="s2Bar" style="width:76%"></div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-head"><span>내부 시간 감각</span><span id="s3Val">92%</span></div>
+      <div class="stat-bar"><div class="stat-fill" id="s3Bar" style="width:92%"></div></div>
+    </div>
+
+    <button class="btn-primary" onclick="shareResult()" style="margin-top:10px;">📤 친구에게 내 뇌 나이 공유하기</button>
+    <button class="btn-secondary" onclick="startTest()">다시 테스트하기</button>
+
+    <div class="ad-box" id="ad-result-slot">
+      📢 광고 영역 (구글 애드센스 승인 시 자동 광고 / 배너 노출)
+    </div>
+  </section>
+
+  <div class="info-section">
+    <h3>💡 왜 같은 그림이 다르게 보일까요?</h3>
+    우리 뇌는 눈으로 들어온 정보를 그대로 저장하지 않고, 경험과 직관을 바탕으로 빠르게 재구성합니다. 크기 대비 착시(에빙하우스 착시), 명도 대비 착시, 그리고 내면의 시간 감각을 함께 보면 뇌가 직관 우선형인지 분석 우선형인지 엿볼 수 있습니다.
   </div>
 
-  <div class="overlay hidden" id="overOverlay">
-    <div class="modal">
-      <h1 id="overTitle">우주 미아!</h1>
-      <div class="final-score" id="finalScoreEl">0</div>
-      <p id="overMsg">타이밍을 맞춰 다음 궤도로 점프해 보세요.</p>
-      <button class="btn-main" onclick="startGame()">다시 하기</button>
-      <button class="btn-sub" onclick="shareScore()">📤 친구에게 기록 공유하기</button>
-      <div class="footer-links"><a href="privacy.html">개인정보처리방침</a></div>
-    </div>
-  </div>
-</div>
-
-<!-- 광고 영역: 구글 애드센스 / 카카오 애드핏 승인 후 아래 div 안에 광고 스크립트를 삽입하세요 -->
-<div class="ad-slot" id="ad-container">
-  <div class="ad-box">
-    <span class="ad-tag">AD</span>
-    <span>배너 광고 영역 (승인 후 스크립트 연결)</span>
+  <div class="footer">
+    <a href="privacy.html">개인정보처리방침</a>
   </div>
 </div>
 
 <script>
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-let W = 0, H = 0, dpr = 1;
-function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = canvas.clientWidth; H = canvas.clientHeight;
-  canvas.width = W * dpr; canvas.height = H * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-window.addEventListener('resize', resize);
-resize();
+let step = 0;
+let intuition = 50;
+let observation = 50;
+let timeSense = 50;
+let timerStart = 0;
+let timerInt = null;
 
-const COLORS = ['#5EEAD4', '#38BDF8', '#A78BFA', '#F472B6', '#FBBF24'];
-let state = 'idle', score = 0, combo = 0;
-let best = Number(localStorage.getItem('orbit_best') || '0');
-document.getElementById('bestEl').textContent = best;
-let planets = [], stars = [], particles = [], currentPlanetIdx = 0, camY = 0, targetCamY = 0;
-const player = { x: 0, y: 0, vx: 0, vy: 0, angle: 0, speed: 2.5, dir: 1, radius: 7, trail: [] };
-
-for (let i = 0; i < 60; i++) {
-  stars.push({ x: Math.random() * 1000, y: Math.random() * 2000, r: Math.random() * 1.6 + 0.4, a: Math.random() * 0.6 + 0.2 });
-}
-
-function spawnPlanet(y, prevX) {
-  const margin = 78, minX = margin, maxX = Math.max(margin + 20, W - margin);
-  let x = minX + Math.random() * (maxX - minX);
-  if (prevX !== undefined && Math.abs(x - prevX) < 55) {
-    x = prevX < W / 2 ? Math.min(maxX, prevX + 95) : Math.max(minX, prevX - 95);
+const QUESTIONS = [
+  {
+    title: '1. 지금 이 도형, 어느 쪽으로 도는 것처럼 보이나요?',
+    renderVisual: () => `
+      <div class="orbit-illus">
+        <svg viewBox="0 0 160 160" width="160" height="160">
+          <circle cx="80" cy="80" r="56" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+          <g class="ring-dot" style="transform-origin: 80px 80px;">
+            <circle cx="80" cy="24" r="9" fill="#38BDF8"/>
+            <circle cx="80" cy="136" r="9" fill="#7C5CFF"/>
+            <circle cx="24" cy="80" r="6" fill="#34D399"/>
+            <circle cx="136" cy="80" r="6" fill="#FBBF24"/>
+          </g>
+          <circle cx="80" cy="80" r="10" fill="#fff"/>
+        </svg>
+      </div>`,
+    opts: [
+      { label: '시계 방향으로 매끄럽게 돈다', i: 12, o: 5 },
+      { label: '반시계 방향으로 돈다', i: 18, o: 8 },
+      { label: '보다 보면 방향이 바뀌는 것 같다', i: 22, o: 18 }
+    ]
+  },
+  {
+    title: '2. 위 배경과 아래 배경 속 작은 네모 중 어느 쪽이 더 밝아 보이나요?',
+    renderVisual: () => `
+      <svg viewBox="0 0 260 150" width="260" height="150" style="border-radius:10px;overflow:hidden;">
+        <rect x="0" y="0" width="130" height="150" fill="#1E293B"/>
+        <rect x="130" y="0" width="130" height="150" fill="#E2E8F0"/>
+        <rect x="47" y="57" width="36" height="36" fill="#808080" rx="4"/>
+        <rect x="177" y="57" width="36" height="36" fill="#808080" rx="4"/>
+      </svg>`,
+    opts: [
+      { label: '왼쪽 네모가 훨씬 밝아 보인다', i: 15, o: 6 },
+      { label: '오른쪽 네모가 더 밝아 보인다', i: 10, o: 4 },
+      { label: '사실 두 네모 색이 똑같아 보인다', i: 5, o: 25 }
+    ]
+  },
+  {
+    title: '3. 가운데 주황색 원, 왼쪽과 오른쪽 중 어느 게 더 커 보이나요?',
+    renderVisual: () => `
+      <svg viewBox="0 0 280 150" width="280" height="150">
+        <!-- Left: surrounded by big circles -->
+        <circle cx="70" cy="75" r="13" fill="#F97316"/>
+        <circle cx="70" cy="30" r="19" fill="#475569"/>
+        <circle cx="70" cy="120" r="19" fill="#475569"/>
+        <circle cx="27" cy="55" r="19" fill="#475569"/>
+        <circle cx="113" cy="55" r="19" fill="#475569"/>
+        <circle cx="33" cy="100" r="19" fill="#475569"/>
+        <circle cx="107" cy="100" r="19" fill="#475569"/>
+        <!-- Right: surrounded by small circles -->
+        <circle cx="210" cy="75" r="13" fill="#F97316"/>
+        <circle cx="210" cy="48" r="7" fill="#475569"/>
+        <circle cx="210" cy="102" r="7" fill="#475569"/>
+        <circle cx="184" cy="63" r="7" fill="#475569"/>
+        <circle cx="236" cy="63" r="7" fill="#475569"/>
+        <circle cx="184" cy="87" r="7" fill="#475569"/>
+        <circle cx="236" cy="87" r="7" fill="#475569"/>
+      </svg>`,
+    opts: [
+      { label: '오른쪽 주황 원이 확연히 커 보인다', i: 16, o: 8 },
+      { label: '왼쪽 주황 원이 더 커 보인다', i: 12, o: 6 },
+      { label: '둘 다 크기가 똑같아 보인다', i: 6, o: 24 }
+    ]
+  },
+  {
+    title: '4. 1초 안에 가장 먼저 눈에 들어온 모양은 무엇인가요?',
+    renderVisual: () => `
+      <svg viewBox="0 0 240 150" width="240" height="150">
+        <polygon points="60,120 115,28 170,120" fill="none" stroke="#38BDF8" stroke-width="4"/>
+        <circle cx="135" cy="82" r="42" fill="none" stroke="#F472B6" stroke-width="4"/>
+        <path d="M25,85 Q75,30 125,85 T220,85" fill="none" stroke="#34D399" stroke-width="4"/>
+      </svg>`,
+    opts: [
+      { label: '🔺 날카로운 삼각형 (목표·결단)', i: 10, o: 16 },
+      { label: '⭕ 둥근 원 (균형·공감)', i: 16, o: 12 },
+      { label: '〰️ 흐르는 물결선 (자유·창의)', i: 22, o: 8 }
+    ]
   }
-  const diff = Math.min(score, 40);
-  const orbitR = Math.max(36, 58 - diff * 0.45);
-  const coreR = Math.max(11, 16 - diff * 0.1);
-  const color = COLORS[planets.length % COLORS.length];
-  const speed = (2.3 + diff * 0.045) * (Math.random() < 0.5 ? 1 : -1);
-  return { x, y, orbitR, coreR, color, speed };
+];
+
+function startTest() {
+  step = 0;
+  intuition = 50;
+  observation = 50;
+  timeSense = 50;
+  document.getElementById('introSec').classList.add('hidden');
+  document.getElementById('resSec').classList.add('hidden');
+  document.getElementById('qSec').classList.remove('hidden');
+  renderQuestion();
 }
 
-function resetWorld() {
-  planets = []; particles = []; score = 0; combo = 0;
-  document.getElementById('scoreEl').textContent = '0';
-  document.getElementById('comboEl').textContent = '';
-  const startY = H * 0.72;
-  planets.push({ x: W / 2, y: startY, orbitR: 58, coreR: 16, color: COLORS[0], speed: 2.3 });
-  for (let i = 1; i <= 6; i++) {
-    const prev = planets[i - 1];
-    planets.push(spawnPlanet(prev.y - (145 + Math.random() * 45), prev.x));
-  }
-  currentPlanetIdx = 0; camY = 0; targetCamY = 0;
-  player.angle = -Math.PI / 2; player.trail = [];
-  attachToPlanet(0);
-}
+function renderQuestion() {
+  document.getElementById('stepPill').textContent = `${step + 1} / 5`;
+  document.getElementById('progFill').style.width = `${((step + 1) / 5) * 100}%`;
 
-function attachToPlanet(idx) {
-  currentPlanetIdx = idx;
-  const p = planets[idx];
-  player.dir = p.speed >= 0 ? 1 : -1;
-  player.speed = Math.abs(p.speed);
-  state = 'orbit';
-  targetCamY = (H * 0.72) - p.y;
-}
-
-function startGame() {
-  document.getElementById('startOverlay').classList.add('hidden');
-  document.getElementById('overOverlay').classList.add('hidden');
-  resetWorld();
-}
-
-function shareScore() {
-  const text = `🪐 궤도 점프에서 ${score}점 기록했어요! (최고 ${best}점) 도전해 보세요!`;
-  if (navigator.share) {
-    navigator.share({ title: '궤도 점프 · Orbit Hopper', text, url: location.href }).catch(() => {});
-  } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(`${text}\n${location.href}`).then(() => alert('링크가 복사되었어요!'));
+  if (step < QUESTIONS.length) {
+    const q = QUESTIONS[step];
+    document.getElementById('qTitle').textContent = q.title;
+    document.getElementById('qVisual').innerHTML = q.renderVisual();
+    const optsEl = document.getElementById('qOpts');
+    optsEl.innerHTML = '';
+    q.opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = o.label;
+      b.onclick = () => {
+        intuition += o.i;
+        observation += o.o;
+        step++;
+        renderQuestion();
+      };
+      optsEl.appendChild(b);
+    });
+  } else {
+    renderTimerQuestion();
   }
 }
 
-function burst(x, y, color, count = 14) {
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3.5;
-    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
-  }
-}
+function renderTimerQuestion() {
+  document.getElementById('qTitle').textContent = '5. 마지막! 시작을 누른 뒤 마음속으로 딱 "3.0초"가 됐다고 느낄 때 멈춰보세요.';
+  document.getElementById('qVisual').innerHTML = `
+    <div>
+      <div class="timer-display" id="timerNum">0.00초</div>
+      <div class="timer-hint" id="timerHint">1초가 지나면 숫자가 숨겨집니다!</div>
+    </div>`;
+  const optsEl = document.getElementById('qOpts');
+  optsEl.innerHTML = '';
+  const btn = document.createElement('button');
+  btn.className = 'btn-primary';
+  btn.textContent = '⏱️ 3초 타이머 시작';
+  let running = false;
 
-function launch() {
-  if (state !== 'orbit') return;
-  const p = planets[currentPlanetIdx];
-  const tangentAngle = player.angle + (player.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
-  player.vx = Math.cos(tangentAngle) * 8.4;
-  player.vy = Math.sin(tangentAngle) * 8.4;
-  state = 'fly';
-  burst(player.x, player.y, p.color, 8);
-}
-
-canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (state === 'orbit') launch(); });
-
-function gameOver() {
-  state = 'over';
-  if (score > best) {
-    best = score;
-    localStorage.setItem('orbit_best', String(best));
-    document.getElementById('bestEl').textContent = best;
-  }
-  document.getElementById('finalScoreEl').textContent = score;
-  document.getElementById('overTitle').textContent = score >= 15 ? '멋진 비행이었어요!' : '우주 미아!';
-  document.getElementById('overMsg').textContent = score > 0 && score === best ? '🎉 최고 기록을 경신했어요!' : '타이밍을 맞춰 다음 궤도로 점프해 보세요.';
-  document.getElementById('overOverlay').classList.remove('hidden');
-}
-
-let lastTime = performance.now();
-function loop(now) {
-  const dt = Math.min(0.033, (now - lastTime) / 1000);
-  lastTime = now;
-  camY += (targetCamY - camY) * 0.12;
-
-  if (state === 'orbit') {
-    const p = planets[currentPlanetIdx];
-    player.angle += player.speed * player.dir * dt;
-    player.x = p.x + Math.cos(player.angle) * p.orbitR;
-    player.y = p.y + Math.sin(player.angle) * p.orbitR;
-    player.trail.push({ x: player.x, y: player.y });
-    if (player.trail.length > 14) player.trail.shift();
-  } else if (state === 'fly') {
-    player.x += player.vx * (dt * 60);
-    player.y += player.vy * (dt * 60);
-    player.trail.push({ x: player.x, y: player.y });
-    if (player.trail.length > 18) player.trail.shift();
-
-    for (let i = currentPlanetIdx + 1; i < planets.length; i++) {
-      const p = planets[i];
-      const dx = player.x - p.x, dy = player.y - p.y, dist = Math.hypot(dx, dy);
-      if (dist <= p.orbitR + 14) {
-        const isPerfect = Math.abs(dist - p.orbitR * 0.55) < 16 || dist < p.coreR + 16;
-        combo = isPerfect ? combo + 1 : 0;
-        const pts = 1 + (combo > 0 ? Math.min(combo, 5) : 0);
-        score += pts;
-        document.getElementById('scoreEl').textContent = score;
-        document.getElementById('comboEl').textContent = combo > 0 ? `✨ PERFECT x${combo} (+${pts})` : '';
-        player.angle = Math.atan2(dy, dx);
-        burst(player.x, player.y, isPerfect ? '#FBBF24' : p.color, isPerfect ? 18 : 10);
-        attachToPlanet(i);
-        while (planets.length - currentPlanetIdx < 6) {
-          const last = planets[planets.length - 1];
-          planets.push(spawnPlanet(last.y - (145 + Math.random() * 48), last.x));
+  btn.onclick = () => {
+    if (!running) {
+      running = true;
+      timerStart = performance.now();
+      btn.textContent = '✋ 지금! (3.0초에 탭)';
+      timerInt = setInterval(() => {
+        const elap = (performance.now() - timerStart) / 1000;
+        if (elap < 1.0) {
+          document.getElementById('timerNum').textContent = elap.toFixed(2) + '초';
+        } else {
+          document.getElementById('timerNum').textContent = '?.??초';
+          document.getElementById('timerHint').textContent = '지금 감으로 세고 있어요...';
         }
-        break;
-      }
+      }, 30);
+    } else {
+      clearInterval(timerInt);
+      const finalSec = (performance.now() - timerStart) / 1000;
+      const diff = Math.abs(finalSec - 3.0);
+      timeSense = Math.max(45, Math.min(99, Math.round(99 - diff * 32)));
+      document.getElementById('timerNum').textContent = finalSec.toFixed(2) + '초';
+      setTimeout(showResult, 550);
     }
-    const screenY = player.y + camY;
-    if (player.x < -40 || player.x > W + 40 || screenY < -80 || screenY > H + 80) {
-      burst(player.x, player.y, '#FB7185', 20);
-      gameOver();
-    }
-  }
-
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const pt = particles[i];
-    pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.035;
-    if (pt.life <= 0) particles.splice(i, 1);
-  }
-
-  ctx.clearRect(0, 0, W, H);
-  for (const s of stars) {
-    const sy = ((s.y + camY * 0.25) % H + H) % H, sx = s.x % W;
-    ctx.fillStyle = `rgba(255,255,255,${s.a})`;
-    ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, Math.PI * 2); ctx.fill();
-  }
-
-  ctx.save(); ctx.translate(0, camY);
-  for (let i = Math.max(0, currentPlanetIdx - 2); i < planets.length; i++) {
-    const p = planets[i];
-    ctx.strokeStyle = i === currentPlanetIdx ? p.color : 'rgba(255,255,255,0.18)';
-    ctx.lineWidth = i === currentPlanetIdx ? 2.5 : 1.5;
-    ctx.setLineDash(i === currentPlanetIdx ? [] : [5, 5]);
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.orbitR, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([]);
-    const grad = ctx.createRadialGradient(p.x - 4, p.y - 4, 2, p.x, p.y, p.coreR);
-    grad.addColorStop(0, '#fff'); grad.addColorStop(0.4, p.color); grad.addColorStop(1, 'rgba(15,23,42,0.8)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.coreR, 0, Math.PI * 2); ctx.fill();
-  }
-
-  if (state === 'orbit' || state === 'fly') {
-    for (let i = 0; i < player.trail.length; i++) {
-      const t = player.trail[i], alpha = (i + 1) / player.trail.length * 0.5;
-      ctx.fillStyle = `rgba(94, 234, 212, ${alpha})`;
-      ctx.beginPath(); ctx.arc(t.x, t.y, player.radius * ((i + 1) / player.trail.length) * 0.8, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.fillStyle = '#FFFFFF'; ctx.shadowColor = '#5EEAD4'; ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
-  }
-
-  for (const pt of particles) {
-    ctx.globalAlpha = Math.max(0, pt.life);
-    ctx.fillStyle = pt.color;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  ctx.restore();
-  requestAnimationFrame(loop);
+  };
+  optsEl.appendChild(btn);
 }
-requestAnimationFrame(loop);
+
+let lastAge = 24;
+let lastType = '';
+
+function showResult() {
+  document.getElementById('qSec').classList.add('hidden');
+  document.getElementById('resSec').classList.remove('hidden');
+  document.getElementById('stepPill').textContent = '결과 분석 완료';
+
+  const iScore = Math.min(99, Math.max(52, intuition));
+  const oScore = Math.min(99, Math.max(52, observation));
+  const tScore = timeSense;
+
+  const avg = (iScore + oScore + tScore) / 3;
+  lastAge = Math.max(18, Math.min(42, Math.round(45 - (avg - 50) * 0.55)));
+
+  let desc = '';
+  if (iScore >= oScore && tScore >= 80) {
+    lastType = '⚡ 번개 직관형 (초감각 뇌)';
+    desc = '복잡하게 따지기보다 첫눈에 핵심을 꿰뚫어 보는 타입이에요! 남들이 망설일 때 감으로 정답을 먼저 짚어내는 능력이 탁월합니다.';
+  } else if (oScore > iScore) {
+    lastType = '🧭 레이저 관찰형 (착시 파괴자)';
+    desc = '주변 배경이나 분위기에 쉽게 속지 않고 본질을 딱 찾아내는 냉철한 뇌를 가졌어요! 실수가 적고 디테일에 강합니다.';
+  } else if (tScore < 75) {
+    lastType = '🌊 감각 몰입형 (자유로운 영혼)';
+    desc = '현실의 시계보다 내 마음의 리듬대로 움직이는 창의적인 뇌예요! 한 번 꽂히면 시간 가는 줄 모르고 깊게 몰입하는 장점이 있습니다.';
+  } else {
+    lastType = '🔮 균형 잡힌 통찰형';
+    desc = '직관과 분석의 밸런스가 아주 좋아요! 상황에 따라 빠르게 치고 나가기도, 차분히 짚고 넘어가기도 하는 유연한 뇌를 가졌습니다.';
+  }
+
+  document.getElementById('resAge').textContent = `${lastAge}세`;
+  document.getElementById('resType').textContent = lastType;
+  document.getElementById('resDesc').textContent = desc;
+
+  document.getElementById('s1Val').textContent = iScore + '%';
+  document.getElementById('s1Bar').style.width = iScore + '%';
+  document.getElementById('s2Val').textContent = oScore + '%';
+  document.getElementById('s2Bar').style.width = oScore + '%';
+  document.getElementById('s3Val').textContent = tScore + '%';
+  document.getElementById('s3Bar').style.width = tScore + '%';
+}
+
+function shareResult() {
+  const msg = `🧠 10초 착시 테스트 결과 내 뇌 나이는 [${lastAge}세] (${lastType}) 나왔어! 너도 몇 살 나오는지 해봐 ㅋㅋ`;
+  if (navigator.share) {
+    navigator.share({ title: '10초 착시 & 직관 테스트', text: msg, url: location.href }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(`${msg}\n${location.href}`).then(() => alert('결과와 링크가 복사되었어요!'));
+  }
+}
 </script>
 </body>
 </html>
