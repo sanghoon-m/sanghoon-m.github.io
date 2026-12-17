@@ -192,9 +192,17 @@
   }
   .footer {
     text-align: center; margin-top: 18px; font-size: 12px; color: var(--muted);
-    display: flex; flex-direction: column; gap: 4px;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .footer a { color: var(--muted); text-decoration: underline; }
+  .footer-links { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .footer-links a {
+    font-size: 11.5px; font-weight: 700; color: #CBD5E1; text-decoration: none;
+    padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+  }
+  .footer-links a:active { border-color: var(--cyan); color: #fff; }
+  .footer-meta { font-size: 11.5px; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -425,8 +433,14 @@
 
   <div class="ad-box">📢 광고 영역 (구글 애드센스 승인 시 자동 광고 / 배너 노출)</div>
   <div class="footer">
-    <div><strong>개발자 문상훈</strong> · Brain Play Lounge</div>
-    <div><a href="privacy.html">개인정보처리방침</a></div>
+    <div class="footer-links">
+      <a href="index.html">홈</a>
+      <a href="about.html">소개</a>
+      <a href="contact.html">문의하기</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </div>
+    <div class="footer-meta"><strong>개발자 문상훈</strong> · Brain Play Lounge<br>문의 <a href="mailto:msh9718@gmail.com">msh9718@gmail.com</a></div>
+    <div class="footer-meta">© 2026 Brain Play Lounge. 모든 콘텐츠는 무료입니다.</div>
   </div>
 </div>
 

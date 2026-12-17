@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>문의하기 · 브레인 플레이 라운지</title>
+<meta name="description" content="브레인 플레이 라운지 문의하기. 오류 제보, 콘텐츠 제안, 제휴·광고 문의는 msh9718@gmail.com 으로 보내주세요. 개발자 문상훈이 직접 확인합니다.">
+<meta property="og:title" content="문의하기 · 브레인 플레이 라운지">
+<meta property="og:description" content="오류 제보·콘텐츠 제안·제휴 문의: msh9718@gmail.com">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sanghoon-m.github.io/contact.html">
+<link rel="canonical" href="https://sanghoon-m.github.io/contact.html">
+<meta name="theme-color" content="#070913">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7325119251720459" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #070913;
+    --card: rgba(21, 26, 48, 0.86);
+    --card-2: rgba(31, 39, 71, 0.85);
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --accent: #7C5CFF;
+    --cyan: #38BDF8;
+    --mint: #34D399;
+    --amber: #FBBF24;
+    --pink: #F472B6;
+    --border: rgba(255, 255, 255, 0.11);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(124, 92, 255, 0.22) 0%, transparent 40%),
+      radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.18) 0%, transparent 42%),
+      radial-gradient(circle at 50% 95%, rgba(244, 114, 182, 0.12) 0%, transparent 45%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
+    line-height: 1.65;
+    padding: 16px 15px calc(36px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .logo {
+    font-size: 15px; font-weight: 900; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap;
+    background: linear-gradient(90deg, #38BDF8, #A78BFA, #F472B6);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-links a {
+    font-size: 12px; font-weight: 700; color: #CBD5E1; text-decoration: none;
+    padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+  }
+  .nav-links a.active { color: #fff; border-color: rgba(56,189,248,0.5); background: rgba(56,189,248,0.18); }
+
+  .hero {
+    background: linear-gradient(135deg, rgba(124,92,255,0.24), rgba(56,189,248,0.14));
+    border: 1px solid rgba(167,139,250,0.35);
+    backdrop-filter: blur(12px);
+    border-radius: 22px; padding: 19px 17px; margin-bottom: 13px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+  }
+  .hero h1 { margin: 0 0 7px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+  .hero p { margin: 0; font-size: 13.5px; color: #CBD5E1; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 11px; }
+  .chip {
+    font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+    background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: #E2E8F0;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 17px 15px; margin-bottom: 12px; backdrop-filter: blur(12px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+  }
+  .card h2 { margin: 0 0 9px; font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 7px; }
+  .card p { margin: 0 0 9px; font-size: 13.5px; color: #C7D2E0; }
+  .card p:last-child { margin-bottom: 0; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .card a { color: var(--cyan); }
+
+  .mail-card {
+    background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(124,92,255,0.14));
+    border: 1px solid rgba(56,189,248,0.4);
+    border-radius: 20px; padding: 18px 16px; margin-bottom: 12px; text-align: center;
+    backdrop-filter: blur(12px);
+  }
+  .mail-label { font-size: 11.5px; font-weight: 800; color: var(--cyan); letter-spacing: 0.04em; margin-bottom: 6px; }
+  .mail-addr {
+    display: block; font-size: 19px; font-weight: 900; letter-spacing: -0.01em;
+    color: #fff; text-decoration: none; word-break: break-all; margin-bottom: 4px;
+  }
+  .mail-note { font-size: 12px; color: #CBD5E1; margin: 0 0 13px; }
+  .btn-row { display: flex; flex-direction: column; gap: 8px; }
+  .btn-primary {
+    display: block; text-align: center; text-decoration: none; width: 100%;
+    padding: 13px; border-radius: 14px; border: none;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    color: #fff; font-size: 14.5px; font-weight: 800; cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-secondary {
+    display: block; text-align: center; text-decoration: none; width: 100%;
+    padding: 11px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+
+  .topic { display: flex; gap: 11px; align-items: flex-start; background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 8px; }
+  .topic:last-child { margin-bottom: 0; }
+  .topic-emoji { font-size: 19px; line-height: 1.3; flex: 0 0 auto; }
+  .topic-title { font-size: 13.5px; font-weight: 800; margin-bottom: 3px; }
+  .topic-desc { font-size: 11.8px; color: var(--muted); line-height: 1.45; }
+  .topic-desc a { color: var(--cyan); text-decoration: none; font-weight: 700; }
+
+  .checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  .checklist li { display: flex; gap: 8px; font-size: 13px; color: #C7D2E0; }
+  .checklist li::before { content: "·"; color: var(--mint); font-weight: 900; }
+
+  .footer {
+    text-align: center; margin-top: 16px; font-size: 12px; color: var(--muted);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .footer-links { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .footer-links a {
+    font-size: 11.5px; font-weight: 700; color: #CBD5E1; text-decoration: none;
+    padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a class="logo" href="index.html">🎮 BRAIN PLAY LOUNGE</a>
+    <div class="nav-links">
+      <a href="index.html">홈</a>
+      <a href="about.html">소개</a>
+      <a href="contact.html" class="active">문의하기</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>문의하기</h1>
+    <p>오류 제보, 콘텐츠 아이디어, 제휴·광고 문의를 모두 이메일로 받고 있습니다. 운영자 <strong>문상훈</strong>이 직접 읽고 답장합니다.</p>
+    <div class="chips">
+      <span class="chip">이메일 문의</span>
+      <span class="chip">보통 2~3일 내 답장</span>
+      <span class="chip">개발자 직접 확인</span>
+    </div>
+  </div>
+
+  <div class="mail-card">
+    <div class="mail-label">CONTACT EMAIL</div>
+    <a class="mail-addr" id="mailAddr" href="mailto:msh9718@gmail.com">msh9718@gmail.com</a>
+    <p class="mail-note">이 주소로 메일을 보내주세요. 아래 버튼으로 주소를 복사할 수도 있습니다.</p>
+    <div class="btn-row">
+      <a class="btn-primary" href="mailto:msh9718@gmail.com?subject=%5B%EB%B8%8C%EB%A0%88%EC%9D%B8%20%ED%94%8C%EB%A0%88%EC%9D%B4%20%EB%9D%BC%EC%9A%B4%EC%A7%80%5D%20%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0">✉️ 메일 앱으로 문의하기</a>
+      <button class="btn-secondary" id="copyBtn" type="button" onclick="copyEmail()">📋 이메일 주소 복사</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📮 이런 내용을 받습니다</h2>
+    <div class="topic">
+      <div class="topic-emoji">🐞</div>
+      <div>
+        <div class="topic-title">오류 제보</div>
+        <div class="topic-desc">게임이 시작되지 않거나, 점수가 기록되지 않거나, 결과 카드가 만들어지지 않는 등 문제를 알려 주세요. <a href="mailto:msh9718@gmail.com?subject=%5B%EB%B8%8C%EB%A0%88%EC%9D%B8%20%ED%94%8C%EB%A0%88%EC%9D%B4%20%EB%9D%BC%EC%9A%B4%EC%A7%80%5D%20%EC%98%A4%EB%A5%98%20%EC%A0%9C%EB%B3%B4">오류 제보 메일 쓰기 →</a></div>
+      </div>
+    </div>
+    <div class="topic">
+      <div class="topic-emoji">💡</div>
+      <div>
+        <div class="topic-title">콘텐츠 제안</div>
+        <div class="topic-desc">"이런 테스트가 있으면 좋겠다", "이 게임은 규칙을 이렇게 바꾸면 더 재밌겠다" 같은 아이디어를 환영합니다. <a href="mailto:msh9718@gmail.com?subject=%5B%EB%B8%8C%EB%A0%88%EC%9D%B8%20%ED%94%8C%EB%A0%88%EC%9D%B4%20%EB%9D%BC%EC%9A%B4%EC%A7%80%5D%20%EC%BD%98%ED%85%90%EC%B8%A0%20%EC%A0%9C%EC%95%88">콘텐츠 제안 메일 쓰기 →</a></div>
+      </div>
+    </div>
+    <div class="topic">
+      <div class="topic-emoji">🤝</div>
+      <div>
+        <div class="topic-title">제휴 · 광고 문의</div>
+        <div class="topic-desc">콘텐츠 협업, 링크 제휴, 광고 게재 문의를 받습니다. 사이트명과 목적, 희망 조건을 함께 적어 주세요. <a href="mailto:msh9718@gmail.com?subject=%5B%EB%B8%8C%EB%A0%88%EC%9D%B8%20%ED%94%8C%EB%A0%88%EC%9D%B4%20%EB%9D%BC%EC%9A%B4%EC%A7%80%5D%20%EC%A0%9C%ED%9C%B4%C2%B7%EA%B4%91%EA%B3%A0%20%EB%AC%B8%EC%9D%98">제휴 문의 메일 쓰기 →</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧾 오류 제보에 함께 적어주시면 좋은 것</h2>
+    <ul class="checklist">
+      <li>문제가 생긴 페이지 주소(예: index.html?game=orbit)와 콘텐츠 이름</li>
+      <li>사용한 기기와 브라우저(예: 아이폰 사파리, 갤럭시 크롬)</li>
+      <li>누르기 전까지의 상황과, 화면에 보인 문구나 메시지</li>
+      <li>가능하다면 화면 캡처 1장</li>
+    </ul>
+    <p class="muted" style="margin-top:10px;">이 내용이 있으면 원인을 훨씬 빨리 찾을 수 있습니다. 없어도 괜찮으니 편하게 알려 주세요.</p>
+  </div>
+
+  <div class="card">
+    <h2>⏰ 답장 안내</h2>
+    <p>문의는 개인이 운영하는 사이트라 <strong>보통 2~3일 안에</strong> 답장드립니다. 주말·공휴일에는 조금 늦어질 수 있습니다.</p>
+    <p>광고·제휴 제안이 많아 모든 메일에는 답장이 어려울 수 있지만, 사이트와 관련된 제보와 제안은 모두 읽고 있습니다.</p>
+    <p class="muted">문의 과정에서 주민등록번호·계좌번호 같은 민감한 개인정보는 보내지 마세요. 필요한 정보는 이메일 주소와 문의 내용뿐입니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>🔗 함께 보기</h2>
+    <div class="btn-row">
+      <a class="btn-secondary" href="index.html">🎮 라운지 홈으로</a>
+      <a class="btn-secondary" href="about.html">ℹ️ 라운지 소개</a>
+      <a class="btn-secondary" href="privacy.html">🔒 개인정보처리방침</a>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-links">
+      <a href="index.html">홈</a>
+      <a href="about.html">소개</a>
+      <a href="contact.html">문의하기</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </div>
+    <div><strong>개발자 문상훈</strong> · Brain Play Lounge</div>
+    <div>© 2026 Brain Play Lounge. 모든 콘텐츠는 무료로 제공됩니다.</div>
+  </div>
+
+</div>
+
+<script>
+function copyEmail() {
+  var addr = 'msh9718@gmail.com';
+  var btn = document.getElementById('copyBtn');
+  function done() {
+    var old = btn.textContent;
+    btn.textContent = '✅ 복사되었습니다!';
+    setTimeout(function () { btn.textContent = old; }, 1800);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(addr).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = addr;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); }
+    catch (e) { alert('이메일 주소: ' + addr); }
+    document.body.removeChild(ta);
+  }
+}
+</script>
+</body>
+</html>
